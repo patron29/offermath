@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   maxAllowableOffer,
   flipProfit,
@@ -23,7 +23,8 @@ function Field({
   suffix?: string;
   step?: number;
 }) {
-  const id = label.replace(/\s+/g, "-").toLowerCase();
+  // Next keeps recently visited pages in the DOM, so label-based ids would repeat.
+  const id = useId();
   return (
     <div>
       <label htmlFor={id} className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -144,6 +145,8 @@ export function FlipCalculator() {
   );
 }
 
+const RENTAL_ASSUMPTIONS = { maintenancePct: 5, managementPct: 8, closingCosts: 5000 };
+
 export function RentalCalculator() {
   const [price, setPrice] = useState(250000);
   const [rent, setRent] = useState(2000);
@@ -160,11 +163,11 @@ export function RentalCalculator() {
         vacancyPct: Math.min(100, Math.max(0, vacancy || 0)),
         taxesMonthly: taxes || 0,
         insuranceMonthly: insurance || 0,
-        maintenancePct: 5,
-        managementPct: 8,
+        maintenancePct: RENTAL_ASSUMPTIONS.maintenancePct,
+        managementPct: RENTAL_ASSUMPTIONS.managementPct,
         mortgageMonthly: mortgage || 0,
         downPayment: down || 0,
-        closingCosts: 5000,
+        closingCosts: RENTAL_ASSUMPTIONS.closingCosts,
       });
     } catch {
       return null;
@@ -189,6 +192,12 @@ export function RentalCalculator() {
             <Row label="Cap rate" value={r.capRatePct === null ? "—" : `${r.capRatePct}%`} />
             <Row label="Cash-on-cash" value={r.cashOnCashPct === null ? "—" : `${r.cashOnCashPct}%`} />
             <Row label="NOI / month" value={formatUsd(r.noi)} />
+            <p className="pt-2 text-sm text-slate-600">
+              Assumes {RENTAL_ASSUMPTIONS.maintenancePct}% of rent for maintenance,{" "}
+              {RENTAL_ASSUMPTIONS.managementPct}% for management, and{" "}
+              {formatUsd(RENTAL_ASSUMPTIONS.closingCosts)} closing costs added to your
+              cash in.
+            </p>
           </>
         ) : (
           <p className="text-sm text-slate-500">Enter valid numbers to run the rental.</p>

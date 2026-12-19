@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { OfferCalculator } from "@/components/Calculators";
 import { SubscribeForm } from "@/components/SubscribeForm";
+import { signupsOpen } from "@/lib/subscribers";
+import { toolkitSales } from "@/lib/toolkit";
 
 export const metadata = {
   title: "OfferMath — Real Estate Deal Calculators",
@@ -27,6 +29,7 @@ const CALCS = [
 ];
 
 export default function HomePage() {
+  const onSale = toolkitSales() !== null;
   return (
     <div>
       <section className="border-b border-emerald-100 bg-emerald-950 text-white">
@@ -38,9 +41,11 @@ export default function HomePage() {
             Deals die from optimistic math. OfferMath runs the conservative
             numbers — repairs, holding, selling costs, vacancy — in seconds.
           </p>
-          <div className="mt-8">
-            <SubscribeForm source="hero" />
-          </div>
+          {signupsOpen() && (
+            <div className="mt-8">
+              <SubscribeForm source="hero" />
+            </div>
+          )}
         </div>
       </section>
 
@@ -62,7 +67,7 @@ export default function HomePage() {
           <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
             {CALCS.map((c, i) => (
               <Link key={c.href} href={c.href} className="group flex items-baseline gap-6 py-5">
-                <span className="font-display text-lg text-emerald-600">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-lg text-emerald-700">{String(i + 1).padStart(2, "0")}</span>
                 <span className="flex-1">
                   <span className="block text-lg font-semibold group-hover:underline">{c.title}</span>
                   <span className="block text-slate-600">{c.body}</span>
@@ -81,13 +86,14 @@ export default function HomePage() {
           </h2>
           <p className="mt-3 max-w-2xl text-emerald-100/80">
             Deal analyzer, repair estimator, offer letters, and rental
-            underwriting worksheets. One payment, yours forever.
+            underwriting worksheets.{" "}
+            {onSale ? "One payment, yours forever." : "Not on sale yet."}
           </p>
           <Link
             href="/toolkit"
-            className="mt-6 inline-block bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-500"
+            className="mt-6 inline-block bg-emerald-700 px-6 py-3 font-semibold text-white hover:bg-emerald-600"
           >
-            See the Toolkit — $29
+            {onSale ? "See the Toolkit — $29" : "Preview the Toolkit"}
           </Link>
         </div>
       </section>
