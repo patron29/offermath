@@ -146,6 +146,19 @@ export function rentalCashFlow(input: RentalInput): RentalResult {
   };
 }
 
+/** Monthly payment (principal and interest) on a fixed-rate loan. */
+export function loanPayment(amount: number, ratePct: number, years: number): number {
+  assertNonNegative("amount", amount);
+  assertNonNegative("ratePct", ratePct);
+  if (!Number.isFinite(years) || years <= 0) {
+    throw new RangeError("years must be a positive number");
+  }
+  const payments = years * 12;
+  const monthlyRate = ratePct / 100 / 12;
+  if (monthlyRate === 0) return round2(amount / payments);
+  return round2((amount * monthlyRate) / (1 - (1 + monthlyRate) ** -payments));
+}
+
 /** Format a number as whole-dollar USD. */
 export function formatUsd(n: number): string {
   if (!Number.isFinite(n)) return "—";

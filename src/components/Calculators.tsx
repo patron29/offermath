@@ -1,19 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Answer, CalculatorLayout, Field, Note, Parts, Row } from "@/components/calculator-parts";
 import {
   maxAllowableOffer,
   flipProfit,
   rentalCashFlow,
+  loanPayment,
   formatUsd,
 } from "@/lib/calc";
+import { useNumbers } from "@/components/use-numbers";
 
 export function OfferCalculator() {
-  const [arv, setArv] = useState(300000);
-  const [repairs, setRepairs] = useState(40000);
-  const [rule, setRule] = useState(70);
-  const [closing, setClosing] = useState(5000);
+  const { values, set, share } = useNumbers({ arv: 300000, repairs: 40000, rule: 70, closing: 5000 });
+  const { arv, repairs, rule, closing } = values;
   const r = useMemo(() => {
     try {
       return maxAllowableOffer({ arv: arv || 0, repairs: repairs || 0, rulePct: Math.min(100, Math.max(1, rule || 70)), closingCosts: closing || 0 });
@@ -23,12 +23,13 @@ export function OfferCalculator() {
   }, [arv, repairs, rule, closing]);
   return (
     <CalculatorLayout
+      share={share}
       fields={
         <>
-          <Field label="After-repair value (ARV)" prefix="$" value={arv} onChange={setArv} step={5000} />
-          <Field label="Repair estimate" prefix="$" value={repairs} onChange={setRepairs} step={1000} />
-          <Field label="Rule" suffix="%" value={rule} onChange={setRule} />
-          <Field label="Closing costs" prefix="$" value={closing} onChange={setClosing} step={500} />
+          <Field label="After-repair value (ARV)" prefix="$" value={arv} onChange={set("arv")} step={5000} />
+          <Field label="Repair estimate" prefix="$" value={repairs} onChange={set("repairs")} step={1000} />
+          <Field label="Rule" suffix="%" value={rule} onChange={set("rule")} />
+          <Field label="Closing costs" prefix="$" value={closing} onChange={set("closing")} step={500} />
         </>
       }
     >
@@ -60,12 +61,8 @@ export function OfferCalculator() {
 }
 
 export function FlipCalculator() {
-  const [purchase, setPurchase] = useState(150000);
-  const [repairs, setRepairs] = useState(40000);
-  const [months, setMonths] = useState(6);
-  const [holding, setHolding] = useState(1200);
-  const [selling, setSelling] = useState(8);
-  const [arv, setArv] = useState(260000);
+  const { values, set, share } = useNumbers({ purchase: 150000, repairs: 40000, months: 6, holding: 1200, selling: 8, arv: 260000 });
+  const { purchase, repairs, months, holding, selling, arv } = values;
   const r = useMemo(() => {
     try {
       return flipProfit({
@@ -82,14 +79,15 @@ export function FlipCalculator() {
   }, [purchase, repairs, months, holding, selling, arv]);
   return (
     <CalculatorLayout
+      share={share}
       fields={
         <>
-          <Field label="Purchase price" prefix="$" value={purchase} onChange={setPurchase} step={5000} />
-          <Field label="Repairs" prefix="$" value={repairs} onChange={setRepairs} step={1000} />
-          <Field label="Holding months" value={months} onChange={setMonths} />
-          <Field label="Holding cost per month" prefix="$" value={holding} onChange={setHolding} step={100} />
-          <Field label="Selling costs" suffix="%" value={selling} onChange={setSelling} />
-          <Field label="Sale price (ARV)" prefix="$" value={arv} onChange={setArv} step={5000} />
+          <Field label="Purchase price" prefix="$" value={purchase} onChange={set("purchase")} step={5000} />
+          <Field label="Repairs" prefix="$" value={repairs} onChange={set("repairs")} step={1000} />
+          <Field label="Holding months" value={months} onChange={set("months")} />
+          <Field label="Holding cost per month" prefix="$" value={holding} onChange={set("holding")} step={100} />
+          <Field label="Selling costs" suffix="%" value={selling} onChange={set("selling")} />
+          <Field label="Sale price (ARV)" prefix="$" value={arv} onChange={set("arv")} step={5000} />
         </>
       }
     >
@@ -118,16 +116,13 @@ export function FlipCalculator() {
 const RENTAL_ASSUMPTIONS = { maintenancePct: 5, managementPct: 8, closingCosts: 5000 };
 
 export function RentalCalculator() {
-  const [price, setPrice] = useState(250000);
-  const [rent, setRent] = useState(2000);
-  const [vacancy, setVacancy] = useState(5);
-  const [taxes, setTaxes] = useState(250);
-  const [insurance, setInsurance] = useState(100);
-  const [mortgage, setMortgage] = useState(1100);
-  const [down, setDown] = useState(50000);
+  const { values, set, share } = useNumbers({ price: 250000, rent: 2000, vacancy: 5, taxes: 250, insurance: 100, down: 62500, loanRate: 7, loanYears: 30 });
+  const { price, rent, vacancy, taxes, insurance, down, loanRate, loanYears } = values;
+  const loan = Math.max(0, (price || 0) - (down || 0));
   const r = useMemo(() => {
     try {
-      return rentalCashFlow({
+      const mortgage = loanPayment(loan, loanRate || 0, loanYears || 30);
+      const cashFlow = rentalCashFlow({
         price: price || 0,
         monthlyRent: rent || 0,
         vacancyPct: Math.min(100, Math.max(0, vacancy || 0)),
@@ -135,25 +130,28 @@ export function RentalCalculator() {
         insuranceMonthly: insurance || 0,
         maintenancePct: RENTAL_ASSUMPTIONS.maintenancePct,
         managementPct: RENTAL_ASSUMPTIONS.managementPct,
-        mortgageMonthly: mortgage || 0,
+        mortgageMonthly: mortgage,
         downPayment: down || 0,
         closingCosts: RENTAL_ASSUMPTIONS.closingCosts,
       });
+      return { ...cashFlow, mortgage };
     } catch {
       return null;
     }
-  }, [price, rent, vacancy, taxes, insurance, mortgage, down]);
+  }, [price, rent, vacancy, taxes, insurance, loan, loanRate, loanYears, down]);
   return (
     <CalculatorLayout
+      share={share}
       fields={
         <>
-          <Field label="Purchase price" prefix="$" value={price} onChange={setPrice} step={5000} />
-          <Field label="Monthly rent" prefix="$" value={rent} onChange={setRent} step={50} />
-          <Field label="Vacancy" suffix="%" value={vacancy} onChange={setVacancy} />
-          <Field label="Taxes per month" prefix="$" value={taxes} onChange={setTaxes} step={25} />
-          <Field label="Insurance per month" prefix="$" value={insurance} onChange={setInsurance} step={25} />
-          <Field label="Mortgage per month" prefix="$" value={mortgage} onChange={setMortgage} step={50} />
-          <Field label="Down payment" prefix="$" value={down} onChange={setDown} step={5000} />
+          <Field label="Purchase price" prefix="$" value={price} onChange={set("price")} step={5000} />
+          <Field label="Monthly rent" prefix="$" value={rent} onChange={set("rent")} step={50} />
+          <Field label="Vacancy" suffix="%" value={vacancy} onChange={set("vacancy")} />
+          <Field label="Taxes per month" prefix="$" value={taxes} onChange={set("taxes")} step={25} />
+          <Field label="Insurance per month" prefix="$" value={insurance} onChange={set("insurance")} step={25} />
+          <Field label="Down payment" prefix="$" value={down} onChange={set("down")} step={5000} />
+          <Field label="Interest rate" suffix="%" value={loanRate} onChange={set("loanRate")} step={0.125} />
+          <Field label="Loan length" suffix="years" value={loanYears} onChange={set("loanYears")} />
         </>
       }
     >
@@ -164,11 +162,12 @@ export function RentalCalculator() {
           <Parts
             parts={[
               ...(r.monthlyCashFlow < 0 ? [] : [{ label: "Cash flow", amount: r.monthlyCashFlow, tone: "one" as const }]),
-              { label: "Mortgage", amount: mortgage || 0, tone: "four" },
+              { label: "Mortgage", amount: r.mortgage, tone: "four" },
               { label: "Operating expenses", amount: r.operatingExpenses, tone: "two" },
               { label: "Vacancy", amount: (rent || 0) - r.effectiveRent, tone: "three" },
             ]}
           />
+          <Row label="Loan amount" value={formatUsd(loan)} />
           <Row label="Cash flow per year" value={formatUsd(r.annualCashFlow)} />
           <Row label="Cap rate" value={r.capRatePct === null ? "—" : `${r.capRatePct}%`} />
           <Row label="Cash-on-cash" value={r.cashOnCashPct === null ? "—" : `${r.cashOnCashPct}%`} />
