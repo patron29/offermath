@@ -1,30 +1,89 @@
 @import "tailwindcss";
 
+/* One set of names in HostMath, OfferMath and WeddingMath; the values differ.
+   "field" is the coloured top of a page. "one" to "four" are the parts of an
+   amount in the dark answer panel; the answer itself is written in "one". */
+@theme {
+  --color-field: #0b7a4b;
+  --color-on-field: #ffffff;
+  --color-ink: #0c2419;
+  --color-muted: #4c6358;
+  --color-line: #cbdcd2;
+  --color-soft: #eaf5ee;
+  --color-action: #0c2419;
+  --color-on-action: #ffffff;
+  --color-one: #4fe39a;
+  --color-two: #ffb84d;
+  --color-three: #86c8ff;
+  --color-four: #ffffff;
+}
+
 @theme inline {
-  --font-sans: var(--font-archivo);
-  --font-display: var(--font-fraunces);
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  --font-sans: var(--font-body);
+  --font-display: var(--font-body);
 }
 
 body {
-  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
 }
 
+h1,
+h2,
 .font-display {
-  font-family: var(--font-fraunces), Georgia, serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.08;
+  text-wrap: balance;
+  font-stretch: 118%;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+input[type="number"] {
+  appearance: textfield;
 }
 
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 68rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.625rem;
+    padding: 0.5rem 1.5rem;
+    font-weight: 600;
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+
+  .btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+  }
+
+  .link {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }

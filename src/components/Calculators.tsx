@@ -1,62 +1,13 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { Answer, CalculatorLayout, Field, Note, Parts, Row } from "@/components/calculator-parts";
 import {
   maxAllowableOffer,
   flipProfit,
   rentalCashFlow,
   formatUsd,
 } from "@/lib/calc";
-
-function Field({
-  label,
-  value,
-  onChange,
-  prefix,
-  suffix,
-  step = 1,
-}: {
-  label: string;
-  value: number;
-  onChange: (n: number) => void;
-  prefix?: string;
-  suffix?: string;
-  step?: number;
-}) {
-  // Next keeps recently visited pages in the DOM, so label-based ids would repeat.
-  const id = useId();
-  return (
-    <div>
-      <label htmlFor={id} className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-        {label}
-      </label>
-      <div className="mt-1 flex items-center border border-slate-300 bg-white px-3 focus-within:border-slate-900">
-        {prefix && <span className="pr-1 text-slate-400">{prefix}</span>}
-        <input
-          id={id}
-          type="number"
-          inputMode="decimal"
-          step={step}
-          value={Number.isFinite(value) ? value : ""}
-          onChange={(e) => onChange(e.target.valueAsNumber)}
-          className="w-full py-2.5 text-base font-medium outline-none"
-        />
-        {suffix && <span className="pl-1 text-slate-400">{suffix}</span>}
-      </div>
-    </div>
-  );
-}
-
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="flex items-baseline justify-between border-b border-slate-100 py-2 last:border-0">
-      <span className="text-sm text-slate-500">{label}</span>
-      <span className={strong ? "font-display text-2xl font-semibold text-slate-950" : "text-base font-semibold"}>
-        {value}
-      </span>
-    </div>
-  );
-}
 
 export function OfferCalculator() {
   const [arv, setArv] = useState(300000);
@@ -71,30 +22,40 @@ export function OfferCalculator() {
     }
   }, [arv, repairs, rule, closing]);
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="After-repair value (ARV)" prefix="$" value={arv} onChange={setArv} step={5000} />
-        <Field label="Repair estimate" prefix="$" value={repairs} onChange={setRepairs} step={1000} />
-        <Field label="Rule" suffix="%" value={rule} onChange={setRule} />
-        <Field label="Closing costs" prefix="$" value={closing} onChange={setClosing} step={500} />
-      </div>
-      <div className="bg-slate-50 p-5">
-        {r ? (
-          <>
-            <Row label="Maximum offer" value={formatUsd(Math.max(0, r.maxOffer))} strong />
+    <CalculatorLayout
+      fields={
+        <>
+          <Field label="After-repair value (ARV)" prefix="$" value={arv} onChange={setArv} step={5000} />
+          <Field label="Repair estimate" prefix="$" value={repairs} onChange={setRepairs} step={1000} />
+          <Field label="Rule" suffix="%" value={rule} onChange={setRule} />
+          <Field label="Closing costs" prefix="$" value={closing} onChange={setClosing} step={500} />
+        </>
+      }
+    >
+      {r ? (
+        <>
+          <Answer label="Maximum offer" value={formatUsd(Math.max(0, r.maxOffer))} />
+          {r.maxOffer < 0 ? (
+            <Note>At this rule the deal cannot work. The repairs and closing costs eat the whole margin.</Note>
+          ) : (
+            <Parts
+              parts={[
+                { label: "Your offer", amount: r.maxOffer, tone: "one" },
+                { label: "Repairs", amount: repairs || 0, tone: "two" },
+                { label: "Closing costs", amount: closing || 0, tone: "three" },
+                { label: "Kept back by the rule", amount: (arv || 0) - r.discountedArv, tone: "four" },
+              ]}
+            />
+          )}
+          <div className="mt-4">
             <Row label="All-in at max offer" value={formatUsd(r.totalIn)} />
             <Row label="Discounted ARV" value={formatUsd(r.discountedArv)} />
-            {r.maxOffer < 0 && (
-              <p className="pt-2 text-sm font-medium text-red-700">
-                At this rule the deal cannot work — the repairs eat the whole margin.
-              </p>
-            )}
-          </>
-        ) : (
-          <p className="text-sm text-slate-500">Enter valid numbers to price the offer.</p>
-        )}
-      </div>
-    </div>
+          </div>
+        </>
+      ) : (
+        <Note>Enter valid numbers to price the offer.</Note>
+      )}
+    </CalculatorLayout>
   );
 }
 
@@ -120,28 +81,37 @@ export function FlipCalculator() {
     }
   }, [purchase, repairs, months, holding, selling, arv]);
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Purchase price" prefix="$" value={purchase} onChange={setPurchase} step={5000} />
-        <Field label="Repairs" prefix="$" value={repairs} onChange={setRepairs} step={1000} />
-        <Field label="Holding months" value={months} onChange={setMonths} />
-        <Field label="Holding cost / month" prefix="$" value={holding} onChange={setHolding} step={100} />
-        <Field label="Selling costs" suffix="%" value={selling} onChange={setSelling} />
-        <Field label="Sale price (ARV)" prefix="$" value={arv} onChange={setArv} step={5000} />
-      </div>
-      <div className="bg-slate-50 p-5">
-        {r ? (
-          <>
-            <Row label="Profit" value={formatUsd(r.profit)} strong />
-            <Row label="Total costs" value={formatUsd(r.totalCosts)} />
-            <Row label="Selling costs" value={formatUsd(r.sellingCosts)} />
-            <Row label="Return on cash in" value={r.roiPct === null ? "—" : `${r.roiPct}%`} />
-          </>
-        ) : (
-          <p className="text-sm text-slate-500">Enter valid numbers to run the flip.</p>
-        )}
-      </div>
-    </div>
+    <CalculatorLayout
+      fields={
+        <>
+          <Field label="Purchase price" prefix="$" value={purchase} onChange={setPurchase} step={5000} />
+          <Field label="Repairs" prefix="$" value={repairs} onChange={setRepairs} step={1000} />
+          <Field label="Holding months" value={months} onChange={setMonths} />
+          <Field label="Holding cost per month" prefix="$" value={holding} onChange={setHolding} step={100} />
+          <Field label="Selling costs" suffix="%" value={selling} onChange={setSelling} />
+          <Field label="Sale price (ARV)" prefix="$" value={arv} onChange={setArv} step={5000} />
+        </>
+      }
+    >
+      {r ? (
+        <>
+          <Answer label={r.profit < 0 ? "Loss" : "Profit"} value={formatUsd(r.profit)} />
+          {r.profit < 0 && <Note>The costs are higher than the sale price.</Note>}
+          <Parts
+            parts={[
+              ...(r.profit < 0 ? [] : [{ label: "Profit", amount: r.profit, tone: "one" as const }]),
+              { label: "Purchase", amount: purchase || 0, tone: "four" },
+              { label: "Repairs and holding", amount: r.totalCosts - r.sellingCosts - (purchase || 0), tone: "two" },
+              { label: "Selling costs", amount: r.sellingCosts, tone: "three" },
+            ]}
+          />
+          <Row label="Total costs" value={formatUsd(r.totalCosts)} />
+          <Row label="Return on cash in" value={r.roiPct === null ? "—" : `${r.roiPct}%`} />
+        </>
+      ) : (
+        <Note>Enter valid numbers to run the flip.</Note>
+      )}
+    </CalculatorLayout>
   );
 }
 
@@ -174,35 +144,44 @@ export function RentalCalculator() {
     }
   }, [price, rent, vacancy, taxes, insurance, mortgage, down]);
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Purchase price" prefix="$" value={price} onChange={setPrice} step={5000} />
-        <Field label="Monthly rent" prefix="$" value={rent} onChange={setRent} step={50} />
-        <Field label="Vacancy" suffix="%" value={vacancy} onChange={setVacancy} />
-        <Field label="Taxes / month" prefix="$" value={taxes} onChange={setTaxes} step={25} />
-        <Field label="Insurance / month" prefix="$" value={insurance} onChange={setInsurance} step={25} />
-        <Field label="Mortgage / month" prefix="$" value={mortgage} onChange={setMortgage} step={50} />
-        <Field label="Down payment" prefix="$" value={down} onChange={setDown} step={5000} />
-      </div>
-      <div className="bg-slate-50 p-5">
-        {r ? (
-          <>
-            <Row label="Cash flow / month" value={formatUsd(r.monthlyCashFlow)} strong />
-            <Row label="Cash flow / year" value={formatUsd(r.annualCashFlow)} />
-            <Row label="Cap rate" value={r.capRatePct === null ? "—" : `${r.capRatePct}%`} />
-            <Row label="Cash-on-cash" value={r.cashOnCashPct === null ? "—" : `${r.cashOnCashPct}%`} />
-            <Row label="NOI / month" value={formatUsd(r.noi)} />
-            <p className="pt-2 text-sm text-slate-600">
-              Assumes {RENTAL_ASSUMPTIONS.maintenancePct}% of rent for maintenance,{" "}
-              {RENTAL_ASSUMPTIONS.managementPct}% for management, and{" "}
-              {formatUsd(RENTAL_ASSUMPTIONS.closingCosts)} closing costs added to your
-              cash in.
-            </p>
-          </>
-        ) : (
-          <p className="text-sm text-slate-500">Enter valid numbers to run the rental.</p>
-        )}
-      </div>
-    </div>
+    <CalculatorLayout
+      fields={
+        <>
+          <Field label="Purchase price" prefix="$" value={price} onChange={setPrice} step={5000} />
+          <Field label="Monthly rent" prefix="$" value={rent} onChange={setRent} step={50} />
+          <Field label="Vacancy" suffix="%" value={vacancy} onChange={setVacancy} />
+          <Field label="Taxes per month" prefix="$" value={taxes} onChange={setTaxes} step={25} />
+          <Field label="Insurance per month" prefix="$" value={insurance} onChange={setInsurance} step={25} />
+          <Field label="Mortgage per month" prefix="$" value={mortgage} onChange={setMortgage} step={50} />
+          <Field label="Down payment" prefix="$" value={down} onChange={setDown} step={5000} />
+        </>
+      }
+    >
+      {r ? (
+        <>
+          <Answer label="Cash flow per month" value={formatUsd(r.monthlyCashFlow)} />
+          {r.monthlyCashFlow < 0 && <Note>The rent does not cover the costs and the mortgage.</Note>}
+          <Parts
+            parts={[
+              ...(r.monthlyCashFlow < 0 ? [] : [{ label: "Cash flow", amount: r.monthlyCashFlow, tone: "one" as const }]),
+              { label: "Mortgage", amount: mortgage || 0, tone: "four" },
+              { label: "Operating expenses", amount: r.operatingExpenses, tone: "two" },
+              { label: "Vacancy", amount: (rent || 0) - r.effectiveRent, tone: "three" },
+            ]}
+          />
+          <Row label="Cash flow per year" value={formatUsd(r.annualCashFlow)} />
+          <Row label="Cap rate" value={r.capRatePct === null ? "—" : `${r.capRatePct}%`} />
+          <Row label="Cash-on-cash" value={r.cashOnCashPct === null ? "—" : `${r.cashOnCashPct}%`} />
+          <Row label="Net operating income per month" value={formatUsd(r.noi)} />
+          <Note>
+            Assumes {RENTAL_ASSUMPTIONS.maintenancePct}% of rent for maintenance,{" "}
+            {RENTAL_ASSUMPTIONS.managementPct}% for management, and{" "}
+            {formatUsd(RENTAL_ASSUMPTIONS.closingCosts)} closing costs added to your cash in.
+          </Note>
+        </>
+      ) : (
+        <Note>Enter valid numbers to run the rental.</Note>
+      )}
+    </CalculatorLayout>
   );
 }
