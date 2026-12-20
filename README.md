@@ -6,7 +6,7 @@ Free real-estate deal calculators plus the paid **Investor Offer Toolkit**.
 
 - **Maximum Offer (70% Rule)** — ARV × rule %, minus repairs and closing costs.
 - **Flip Profit** — profit after repairs, holding months, and selling costs.
-- **Rental Cash Flow** — monthly cash flow, cap rate, and cash-on-cash with vacancy baked in.
+- **Rental Cash Flow** — monthly cash flow, cap rate, and cash-on-cash with the mortgage payment and vacancy worked in.
 
 Free calculators earn search traffic. The **Investor Offer Toolkit ($29, one-time)**
 monetizes it: deal analyzer workbook, repair estimator, offer letters, rental

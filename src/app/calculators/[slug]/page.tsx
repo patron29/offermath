@@ -53,6 +53,7 @@ const CALCS: Record<string, CalcDef> = {
       "Rent minus mortgage is not cash flow. Vacancy, maintenance, and management come out first. This underwrites the property the way it will actually perform.",
     how: [
       "Effective rent discounts the headline rent by your vacancy assumption.",
+      "The mortgage is the price minus your down payment, at a fixed rate: principal and interest only. A down payment of the full price means no loan.",
       "Operating expenses exclude the mortgage; NOI is what the property itself earns.",
       "Cap rate ignores financing. Cash-on-cash judges your actual dollars in.",
     ],

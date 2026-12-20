@@ -2,6 +2,7 @@ import {
   maxAllowableOffer,
   flipProfit,
   rentalCashFlow,
+  loanPayment,
   formatUsd,
 } from "./calc";
 
@@ -122,5 +123,23 @@ describe("formatUsd", () => {
   it("formats whole dollars", () => {
     expect(formatUsd(1234.56)).toBe("$1,235");
     expect(formatUsd(Infinity)).toBe("—");
+  });
+});
+
+describe("loanPayment", () => {
+  it("matches the standard fixed-rate payment", () => {
+    expect(loanPayment(200000, 6, 30)).toBe(1199.1);
+    expect(loanPayment(100000, 7, 15)).toBe(898.83);
+  });
+
+  it("divides evenly without interest and is zero without a loan", () => {
+    expect(loanPayment(120000, 0, 10)).toBe(1000);
+    expect(loanPayment(0, 7, 30)).toBe(0);
+  });
+
+  it("rejects impossible numbers", () => {
+    expect(() => loanPayment(-1, 7, 30)).toThrow(RangeError);
+    expect(() => loanPayment(100000, -1, 30)).toThrow(RangeError);
+    expect(() => loanPayment(100000, 7, 0)).toThrow(RangeError);
   });
 });
