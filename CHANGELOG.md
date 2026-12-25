@@ -28,6 +28,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Added
 
+- Tests for every page, component, API route and function in `src/`. CI fails when test
+  coverage drops below the limits in `jest.config.ts`.
 - **Rental Cash Flow** works out the mortgage payment from the down payment, interest rate
   and loan length, instead of asking for it.
 - Calculators keep their numbers in the address, after the `#`, so a reload or a copied
