@@ -16,7 +16,7 @@ export function OfferCalculator() {
   const { arv, repairs, rule, closing } = values;
   const r = useMemo(() => {
     try {
-      return maxAllowableOffer({ arv: arv || 0, repairs: repairs || 0, rulePct: Math.min(100, Math.max(1, rule || 70)), closingCosts: closing || 0 });
+      return maxAllowableOffer({ arv: arv || 0, repairs: repairs || 0, rulePct: Math.min(100, Number.isFinite(rule) ? rule : 70), closingCosts: closing || 0 });
     } catch {
       return null;
     }
@@ -121,7 +121,7 @@ export function RentalCalculator() {
   const loan = Math.max(0, (price || 0) - (down || 0));
   const r = useMemo(() => {
     try {
-      const mortgage = loanPayment(loan, loanRate || 0, loanYears || 30);
+      const mortgage = loan === 0 ? 0 : loanPayment(loan, loanRate || 0, Number.isFinite(loanYears) ? loanYears : 30);
       const cashFlow = rentalCashFlow({
         price: price || 0,
         monthlyRent: rent || 0,

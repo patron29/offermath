@@ -14,6 +14,18 @@ Changed, Deprecated, Removed, Fixed or Security.
 - New design for every page, built around where the money goes. The calculator comes
   first and its answer is drawn as well as written.
 
+### Fixed
+
+- **Maximum Offer** with a rule of 0% and **Rental Cash Flow** with a loan length of 0 ask for
+  valid numbers. They used to answer with a 70% rule and a 30-year loan.
+- An amount that rounds to zero is shown as `$0`, not `-$0`.
+
+### Security
+
+- Every page is sent with a content security policy and other browser security headers.
+- Checkout attempts are limited to 10 per IP address per minute, counted per server instance.
+- `npm audit` reports 0 findings. Next.js is 16.5.3.
+
 ### Added
 
 - **Rental Cash Flow** works out the mortgage payment from the down payment, interest rate
