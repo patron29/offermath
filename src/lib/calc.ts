@@ -166,5 +166,7 @@ export function formatUsd(n: number): string {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
+    // No minus sign on an amount that rounds to zero.
+    signDisplay: "negative",
   }).format(n);
 }

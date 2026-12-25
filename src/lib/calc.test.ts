@@ -124,6 +124,11 @@ describe("formatUsd", () => {
     expect(formatUsd(1234.56)).toBe("$1,235");
     expect(formatUsd(Infinity)).toBe("—");
   });
+
+  it("shows a minus sign only when there is an amount behind it", () => {
+    expect(formatUsd(-0.4)).toBe("$0");
+    expect(formatUsd(-1234.56)).toBe("-$1,235");
+  });
 });
 
 describe("loanPayment", () => {
