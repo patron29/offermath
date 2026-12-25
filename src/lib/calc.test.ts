@@ -148,3 +148,77 @@ describe("loanPayment", () => {
     expect(() => loanPayment(100000, 7, 0)).toThrow(RangeError);
   });
 });
+
+describe("edges of the formulas", () => {
+  it("keeps the whole value at a rule of 100% and refuses one point more", () => {
+    const deal = { arv: 100000, repairs: 0, closingCosts: 0 };
+    expect(maxAllowableOffer({ ...deal, rulePct: 100 }).maxOffer).toBe(100000);
+    expect(() => maxAllowableOffer({ ...deal, rulePct: 101 })).toThrow(RangeError);
+  });
+
+  it("counts only the repairs and closing costs when no offer is left", () => {
+    expect(maxAllowableOffer({ arv: 100000, repairs: 90000, rulePct: 70, closingCosts: 5000 }).totalIn).toBe(95000);
+  });
+
+  it("rounds an offer to the cent", () => {
+    // 70% of 123456.79 = 86419.753.
+    expect(maxAllowableOffer({ arv: 123456.79, repairs: 0, rulePct: 70, closingCosts: 0 }).maxOffer).toBe(86419.75);
+  });
+
+  it("shows a flip that loses money as a negative return", () => {
+    // 100000 - (100000 + 10000 + 2 x 500 + 6000) = -17000, over 111000.
+    const r = flipProfit({ purchase: 100000, repairs: 10000, holdingMonths: 2, holdingMonthly: 500, sellingPct: 6, arv: 100000 });
+    expect(r).toEqual({ sellingCosts: 6000, totalCosts: 117000, profit: -17000, roiPct: -15.32 });
+  });
+
+  it("earns nothing from a rental that is always empty", () => {
+    const r = rentalCashFlow({
+      price: 100000, monthlyRent: 1000, vacancyPct: 100, taxesMonthly: 100, insuranceMonthly: 50, maintenancePct: 5,
+      managementPct: 10, mortgageMonthly: 200, downPayment: 20000, closingCosts: 4000,
+    });
+    // Expenses are 150 + 15% of 1000 = 300. (-300 - 200) x 12 = -6000, over 24000.
+    expect(r).toEqual({
+      effectiveRent: 0, operatingExpenses: 300, noi: -300, monthlyCashFlow: -500, annualCashFlow: -6000,
+      capRatePct: -3.6, cashOnCashPct: -25,
+    });
+  });
+
+  it("pays a loan of one year back in 12 payments", () => {
+    // 12000 at 12% a year is 1% a month: 12000 x 0.01 / (1 - 1.01^-12) = 1066.19.
+    expect(loanPayment(12000, 12, 1)).toBe(1066.19);
+  });
+});
+
+describe("invalid input", () => {
+  const offer = { arv: 100000, repairs: 1000, rulePct: 70, closingCosts: 1000 };
+  it.each([{ arv: -1 }, { arv: NaN }, { repairs: -1 }, { closingCosts: -1 }, { rulePct: -1 }])(
+    "is refused by the maximum offer: %p",
+    (wrong) => {
+      expect(() => maxAllowableOffer({ ...offer, ...wrong })).toThrow(RangeError);
+    }
+  );
+
+  const flip = { purchase: 1000, repairs: 100, holdingMonths: 2, holdingMonthly: 10, sellingPct: 8, arv: 2000 };
+  it.each([
+    { purchase: -1 }, { repairs: -1 }, { holdingMonthly: -1 }, { arv: Infinity }, { holdingMonths: 1.5 },
+    { holdingMonths: -1 }, { sellingPct: -1 }, { sellingPct: 101 },
+  ])("is refused by the flip: %p", (wrong) => {
+    expect(() => flipProfit({ ...flip, ...wrong })).toThrow(RangeError);
+  });
+
+  const rental = {
+    price: 1000, monthlyRent: 100, vacancyPct: 5, taxesMonthly: 1, insuranceMonthly: 1, maintenancePct: 5,
+    managementPct: 8, mortgageMonthly: 10, downPayment: 100, closingCosts: 10,
+  };
+  it.each([
+    { price: -1 }, { monthlyRent: -1 }, { taxesMonthly: -1 }, { insuranceMonthly: -1 }, { mortgageMonthly: -1 },
+    { downPayment: -1 }, { closingCosts: -1 }, { vacancyPct: -1 }, { maintenancePct: 101 }, { managementPct: 101 },
+  ])("is refused by the rental: %p", (wrong) => {
+    expect(() => rentalCashFlow({ ...rental, ...wrong })).toThrow(RangeError);
+  });
+
+  it("is refused by the loan when the length is not a number", () => {
+    expect(() => loanPayment(1000, 7, NaN)).toThrow(RangeError);
+    expect(() => loanPayment(1000, 7, Infinity)).toThrow(RangeError);
+  });
+});
