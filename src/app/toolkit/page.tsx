@@ -13,10 +13,10 @@ export function generateMetadata() {
 
 const INCLUDED = [
   { title: "Deal analyzer workbook", body: "Max offer, flip profit, and rental underwriting in one sheet with the same formulas as the calculators." },
-  { title: "Repair estimator", body: "Room-by-room cost ranges so the repair number in your offer is defensible, not guessed." },
+  { title: "Repair estimator", body: "Room-by-room cost ranges so you can defend the repair number in your offer." },
   { title: "Offer letter templates", body: "Cash, seller-financing, and subject-to letters with clean escalation and proof-of-funds slots." },
   { title: "Rental underwriting worksheet", body: "Vacancy, maintenance, management, and reserves modeled the conservative way." },
-  { title: "Due-diligence checklist", body: "Title, taxes, insurance, permits, and utilities — the checks that kill bad deals early." },
+  { title: "Due-diligence checklist", body: "Title, taxes, insurance, permits, and utilities, checked early enough to walk away from a bad deal." },
 ];
 
 export default function ToolkitPage() {

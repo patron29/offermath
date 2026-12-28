@@ -9,12 +9,12 @@ const CALCS = [
   {
     href: "/calculators/flip-profit",
     title: "Flip Profit",
-    body: "Profit after repairs, holding months, and selling costs — not before.",
+    body: "Profit after repairs, holding months, and selling costs.",
   },
   {
     href: "/calculators/rental-cash-flow",
     title: "Rental Cash Flow",
-    body: "Monthly cash flow, cap rate, and cash-on-cash with vacancy baked in.",
+    body: "Monthly cash flow, cap rate, and cash-on-cash with vacancy included.",
   },
 ];
 

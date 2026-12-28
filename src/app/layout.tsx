@@ -15,13 +15,13 @@ export const metadata: Metadata = {
   // "./" resolves to each page's own path.
   alternates: { canonical: "./" },
   title: {
-    default: "OfferMath — Real Estate Deal Calculators",
+    default: "OfferMath: Real Estate Deal Calculators",
     template: "%s | OfferMath",
   },
   description:
     "Free real-estate deal calculators: maximum allowable offer, flip profit, and rental cash flow with cap rate and cash-on-cash. Plus the Investor Offer Toolkit.",
   openGraph: {
-    title: "OfferMath — Real Estate Deal Calculators",
+    title: "OfferMath: Real Estate Deal Calculators",
     description:
       "Know your max offer, true flip profit, and rental cash flow before you sign another contract.",
     type: "website",
