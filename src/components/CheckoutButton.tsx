@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function CheckoutButton({ label = "Get the Investor Offer Toolkit — $29" }: { label?: string }) {
+export function CheckoutButton({ label = "Get the Investor Offer Toolkit ($29)" }: { label?: string }) {
   const [state, setState] = useState<"idle" | "working" | "error">("idle");
   const [message, setMessage] = useState("");
 

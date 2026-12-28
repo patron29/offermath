@@ -24,10 +24,10 @@ const CALCS: Record<string, CalcDef> = {
     description:
       "Calculate your maximum offer on a flip: ARV times your rule percentage, minus repairs and closing costs.",
     intro:
-      "The 70% rule is a starting filter, not a religion. This calculator shows the max offer at any rule percentage, with closing costs counted before you fall in love with a house.",
+      "The 70% rule is a starting filter. This calculator shows the max offer at any rule percentage, with closing costs counted.",
     how: [
       "Discount the ARV by your rule percentage (70% is the classic flip filter).",
-      "Subtract the full repair estimate — the honest one, not the hopeful one.",
+      "Subtract the full repair estimate.",
       "Subtract closing costs. What remains is the ceiling for your offer.",
     ],
     Component: OfferCalculator,
@@ -37,10 +37,10 @@ const CALCS: Record<string, CalcDef> = {
     description:
       "Real flip profit after purchase, repairs, monthly holding costs, and selling costs as a percentage of the sale price.",
     intro:
-      "Gross spread is not profit. Holding months and an 8% selling load quietly eat five figures. This is the number after all of it.",
+      "Gross spread is not profit. Holding months and an 8% selling load take five figures out of it. This calculator shows what is left.",
     how: [
       "Selling costs are modeled as a percentage of the sale price (agent, closing, concessions).",
-      "Holding cost multiplies by every month you own it — speed is money.",
+      "Multiply the holding cost by every month you own the house.",
       "Return is measured against cash actually in: purchase plus repairs plus holding.",
     ],
     Component: FlipCalculator,
@@ -50,7 +50,7 @@ const CALCS: Record<string, CalcDef> = {
     description:
       "Monthly cash flow, cap rate, and cash-on-cash return for a rental property, with vacancy, maintenance, and management included.",
     intro:
-      "Rent minus mortgage is not cash flow. Vacancy, maintenance, and management come out first. This underwrites the property the way it will actually perform.",
+      "Rent minus mortgage is not cash flow, because vacancy, maintenance, and management come out first. This calculator counts all three.",
     how: [
       "Effective rent discounts the headline rent by your vacancy assumption.",
       "The mortgage is the price minus your down payment, at a fixed rate: principal and interest only. A down payment of the full price means no loan.",
