@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Answer, CalculatorLayout, Field, Note, Parts, Row } from "@/components/calculator-parts";
 import {
   maxAllowableOffer,
@@ -11,7 +11,7 @@ import {
 } from "@/lib/calc";
 import { useNumbers } from "@/components/use-numbers";
 
-export function OfferCalculator() {
+export function OfferCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ arv: 300000, repairs: 40000, rule: 70, closing: 5000 });
   const { arv, repairs, rule, closing } = values;
   const r = useMemo(() => {
@@ -23,6 +23,7 @@ export function OfferCalculator() {
   }, [arv, repairs, rule, closing]);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
@@ -60,7 +61,7 @@ export function OfferCalculator() {
   );
 }
 
-export function FlipCalculator() {
+export function FlipCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ purchase: 150000, repairs: 40000, months: 6, holding: 1200, selling: 8, arv: 260000 });
   const { purchase, repairs, months, holding, selling, arv } = values;
   const r = useMemo(() => {
@@ -79,6 +80,7 @@ export function FlipCalculator() {
   }, [purchase, repairs, months, holding, selling, arv]);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
@@ -115,7 +117,7 @@ export function FlipCalculator() {
 
 const RENTAL_ASSUMPTIONS = { maintenancePct: 5, managementPct: 8, closingCosts: 5000 };
 
-export function RentalCalculator() {
+export function RentalCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ price: 250000, rent: 2000, vacancy: 5, taxes: 250, insurance: 100, down: 62500, loanRate: 7, loanYears: 30 });
   const { price, rent, vacancy, taxes, insurance, down, loanRate, loanYears } = values;
   const loan = Math.max(0, (price || 0) - (down || 0));
@@ -141,6 +143,7 @@ export function RentalCalculator() {
   }, [price, rent, vacancy, taxes, insurance, loan, loanRate, loanYears, down]);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
