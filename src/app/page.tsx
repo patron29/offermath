@@ -16,13 +16,18 @@ export default function HomePage() {
   return (
     <>
       <section className="bg-field text-on-field">
-        <div className="wrap pt-8 pb-12 md:pt-14 md:pb-16">
-          <h1 className="max-w-3xl text-[min(3rem,12.3vw)] md:text-7xl">Price the offer before you make it.</h1>
-          <p className="mt-4 mb-8 max-w-2xl text-lg md:mb-10 md:text-xl">
-            OfferMath runs conservative numbers on a deal in seconds, with repairs, holding,
-            selling costs, and vacancy counted.
-          </p>
-          <OfferCalculator />
+        <div className="wrap pt-6 pb-12 md:pt-10 md:pb-16">
+          <OfferCalculator
+            intro={
+              <>
+                <h1 className="text-[min(3rem,12.3vw)] lg:text-6xl">Price the offer before you make it.</h1>
+                <p className="mt-4 mb-8 text-lg">
+                OfferMath runs conservative numbers on a deal in seconds, with repairs, holding,
+                selling costs, and vacancy counted.
+                </p>
+              </>
+            }
+          />
           {signupsOpen() && (
             <div className="mt-10">
               <SubscribeForm source="hero" />
