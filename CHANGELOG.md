@@ -32,6 +32,7 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Added
 
+- Links to the site show a picture when shared.
 - Tests for every page, component, API route and function in `src/`. CI fails when test
   coverage drops below the limits in `jest.config.ts`.
 - **Rental Cash Flow** works out the mortgage payment from the down payment, interest rate
